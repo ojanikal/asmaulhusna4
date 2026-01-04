@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Asmaul Husna - MIS HIDAYATUL MUTA'ALLIMIN</title>
+    <style>
+        /* --- CSS STYLING --- */
+        
+        /* Variabel Warna untuk memudahkan pengubahan tema */
+        :root {
+            --primary-color: #1a73e8; /* Biru Google */
+            --primary-hover: #1557b0;
+            --bg-color: #edeef0;
+            --card-bg: #ffffff;
+            --text-main: #202124;
+            --text-secondary: #5f6368;
+            --border-color: #dadce0;
+            --selected-bg: #e8f0fe;
+            --selected-border: #1a73e8;
+        }
+
+        body {
+            font-family: 'Google Sans', Roboto, Arial, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center; /* Posisi tengah secara vertikal */
+            min-height: 100vh;
+            color: var(--text-main);
+        }
+
+        /* Container Utama (Card) */
+        .quiz-container {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 640px; /* Lebar standar form */
+            border-radius: 8px;
+            box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3), 0 2px 6px 2px rgba(60,64,67,0.15); /* Bayangan lembut */
+            overflow: hidden;
+            border-top: 10px solid var(--primary-color); /* Aksen warna di atas */
+        }
+
+        /* Bagian Header Judul */
+        .quiz-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .school-name {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .quiz-title {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 400;
+        }
+
+        /* Indikator Progress (Soal 1 dari 5) */
+        .progress-bar {
+            padding: 10px 24px;
+            background-color: #f8f9fa;
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        /* Area Isi Kuis */
+        .quiz-body {
+            padding: 24px;
+        }
+
+        .question-text {
+            font-size: 18px;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        /* List Opsi Jawaban */
+        .options-list {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .option-item:hover {
+            background-color: #f5f5f5;
+        }
+
+        /* Gaya saat opsi dipilih */
+        .option-item.selected {
+            background-color: var(--selected-bg);
+            border-color: var(--selected-border);
+            color: var(--primary-color);
+        }
+
+        /* Radio button kustom */
+        .option-circle {
+            height: 20px;
+            width: 20px;
+            border: 2px solid var(--text-secondary);
+            border-radius: 50%;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .option-item.selected .option-circle {
+            border-color: var(--primary-color);
+        }
+
+        .option-dot {
+            height: 10px;
+            width: 10px;
+            background-color: var(--primary-color);
+            border-radius: 50%;
+            display: none;
+        }
+
+        .option-item.selected .option-dot {
+            display: block;
+        }
+
+        /* Bagian Footer (Tombol) */
+        .quiz-footer {
+            padding: 10px 24px 24px 24px;
+            display: flex;
+            justify-content: flex-end; /* Tombol di kanan */
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-transform: uppercase;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            background-color: #dadce0;
+            color: #80868b;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Halaman Hasil (Disembunyikan Awal) */
+        .result-section {
+            display: none; 
+            text-align: center;
+            padding: 40px 24px;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: bold;
+            margin: 0 auto 20px auto;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .result-msg {
+            font-size: 20px;
+            margin-bottom: 30px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        
+        <div class="quiz-header">
+            <div class="school-name">MIS HIDAYATUL MUTA'ALLIMIN</div>
+            <h1 class="quiz-title">Kuis Asmaul Husna (Kelas 4)</h1>
+        </div>
+
+        <div id="quiz-area">
+            <div class="progress-bar" id="progress-text">Soal 1 dari 5</div>
+
+            <div class="quiz-body">
+                <div class="question-text" id="question-text">
+                    </div>
+
+                <div class="options-list" id="options-container">
+                    </div>
+            </div>
+
+            <div class="quiz-footer">
+                <button class="btn" id="next-btn" onclick="nextQuestion()" disabled>Selanjutnya</button>
+            </div>
+        </div>
+
+        <div id="result-area" class="result-section">
+            <h2>Alhamdulillah, Kuis Selesai!</h2>
+            <div class="score-circle" id="final-score">0</div>
+            <p class="result-msg" id="result-message">Kamu telah menyelesaikan kuis ini.</p>
+            <button class="btn" onclick="location.reload()">Ulangi Kuis</button>
+        </div>
+
+    </div>
+
+    <script>
+        /* --- LOGIKA JAVASCRIPT --- */
+
+        // 1. DATA SOAL
+        // Array berisi objek soal. Correct index: 0=A, 1=B, 2=C, 3=D, 4=E
+        const questions = [
+            {
+                question: "Allah SWT memiliki nama 'Al-Malik'. Apa arti dari Al-Malik?",
+                options: [
+                    "A. Allah Maha Melihat",
+                    "B. Allah Maha Raja / Penguasa",
+                    "C. Allah Maha Mendengar",
+                    "D. Allah Maha Pencipta",
+                    "E. Allah Maha Pemberi Rezeki"
+                ],
+                correct: 1 // B
+            },
+            {
+                question: "Asmaul Husna 'Al-Quddus' mengajarkan kita bahwa Allah SWT itu...",
+                options: [
+                    "A. Maha Suci dari segala kekurangan",
+                    "B. Maha Kaya Raya",
+                    "C. Maha Bijaksana",
+                    "D. Maha Kuat",
+                    "E. Maha Pengampun"
+                ],
+                correct: 0 // A
+            },
+            {
+                question: "Allah SWT memberikan rasa aman dan ketenangan kepada hamba-Nya. Hal ini sesuai dengan Asmaul Husna...",
+                options: [
+                    "A. Al-Aziz",
+                    "B. Al-Malik",
+                    "C. As-Salam",
+                    "D. Al-Mu'min",
+                    "E. Al-Khaliq"
+                ],
+                correct: 3 // D (Al-Mu'min = Maha Pemberi Keamanan)
+            },
+            {
+                question: "Makna dari Asmaul Husna 'Al-Aziz' adalah...",
+                options: [
+                    "A. Yang Maha Pengasih",
+                    "B. Yang Maha Mengetahui",
+                    "C. Yang Maha Mulia / Perkasa",
+                    "D. Yang Maha Adil",
+                    "E. Yang Maha Lembut"
+                ],
+                correct: 2 // C
+            },
+            {
+                question: "Mengucapkan salam 'Assalamu'alaikum' kepada teman adalah salah satu cara meneladani sifat Allah, yaitu...",
+                options: [
+                    "A. As-Salam",
+                    "B. Al-Quddus",
+                    "C. Al-Malik",
+                    "D. Al-Aziz",
+                    "E. Al-Mu'min"
+                ],
+                correct: 0 // A
+            }
+        ];
+
+        // 2. VARIABEL STATE
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedAnswerIndex = null; 
+
+        // 3. ELEMEN DOM
+        const quizArea = document.getElementById('quiz-area');
+        const resultArea = document.getElementById('result-area');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const progressText = document.getElementById('progress-text');
+        const nextBtn = document.getElementById('next-btn');
+        const finalScoreDisplay = document.getElementById('final-score');
+        const resultMessage = document.getElementById('result-message');
+
+        // 4. FUNGSI LOAD SOAL
+        function loadQuestion() {
+            // Reset state untuk soal baru
+            selectedAnswerIndex = null;
+            nextBtn.disabled = true; 
+            
+            // Cek apakah ini soal terakhir untuk ubah teks tombol
+            if (currentQuestionIndex === questions.length - 1) {
+                nextBtn.innerText = "KIRIM JAWABAN";
+            } else {
+                nextBtn.innerText = "SELANJUTNYA";
+            }
+
+            // Ambil data soal
+            const currentData = questions[currentQuestionIndex];
+            
+            // Update teks pertanyaan & progress
+            questionText.innerText = currentData.question;
+            progressText.innerText = `Soal ${currentQuestionIndex + 1} dari ${questions.length}`;
+
+            // Render Opsi Jawaban (Bersihkan dulu yang lama)
+            optionsContainer.innerHTML = '';
+
+            currentData.options.forEach((optionText, index) => {
+                // Buat elemen div untuk opsi
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option-item';
+                
+                // Tambahkan event listener klik
+                optionDiv.onclick = () => selectOption(index);
+
+                // Isi HTML opsi (Lingkaran + Teks)
+                optionDiv.innerHTML = `
+                    <div class="option-circle">
+                        <div class="option-dot"></div>
+                    </div>
+                    <span>${optionText}</span>
+                `;
+
+                optionsContainer.appendChild(optionDiv);
+            });
+        }
+
+        // 5. FUNGSI MEMILIH JAWABAN
+        function selectOption(index) {
+            // Hapus kelas 'selected' dari semua opsi
+            const options = document.querySelectorAll('.option-item');
+            options.forEach(opt => opt.classList.remove('selected'));
+
+            // Tambah kelas 'selected' ke opsi yang diklik
+            options[index].classList.add('selected');
+
+            // Simpan jawaban dan aktifkan tombol
+            selectedAnswerIndex = index;
+            nextBtn.disabled = false;
+        }
+
+        // 6. FUNGSI LANJUT KE SOAL BERIKUTNYA
+        function nextQuestion() {
+            // Cek Jawaban Benar
+            const correctIndex = questions[currentQuestionIndex].correct;
+            if (selectedAnswerIndex === correctIndex) {
+                score++;
+            }
+
+            // Pindah indeks
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < questions.length) {
+                // Masih ada soal
+                loadQuestion();
+            } else {
+                // Soal habis, tampilkan hasil
+                showResult();
+            }
+        }
+
+        // 7. FUNGSI TAMPILKAN HASIL
+        function showResult() {
+            quizArea.style.display = 'none';
+            resultArea.style.display = 'block';
+
+            // Hitung nilai (Skor / Total * 100) atau tampilkan jumlah benar
+            // Di sini kita tampilkan jumlah benar sesuai permintaan "Skor Anda: 8 dari 10"
+            // Tapi karena soal cuma 5, formatnya "Skor Anda: X dari 5"
+            
+            // Kita juga bisa kasih nilai 0-100
+            const nilai = score * 20; // Karena ada 5 soal, 1 soal = 20 poin
+
+            finalScoreDisplay.innerText = nilai;
+            resultMessage.innerText = `Anda menjawab benar ${score} dari ${questions.length} soal.`;
+        }
+
+        // Jalankan saat halaman dimuat
+        window.onload = loadQuestion;
+
+    </script>
+</body>
+</html>
